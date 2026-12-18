@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {memoryPuppet} from './object-motion.js?v=hop2';
 import {add,basic,paint} from './objects.js?v=jumbo3';
 const smooth=T.MathUtils.smoothstep,pi=Math.PI;
 // Reuse the archive meshes without moving or cutting the originals.
@@ -65,6 +66,7 @@ export function moments(scene,props,items,spark){
   const ring=add(wake,new T.RingGeometry(.96,1,28,1,.35,2.42),foam);
   ring.rotation.x=-Math.PI/2;
  }
+ const playDog=memoryPuppet(dog);
  const models={cj7:dog,can,ticket,lolli:candy};
  props.add(...Object.values(models));
  const stars=new T.Group(),pages=new T.Group();props.add(stars,pages);
@@ -93,7 +95,7 @@ export function moments(scene,props,items,spark){
   boat.visible=key==='ticket';wake.visible=boat.visible&&!!choice;pages.visible=key==='can';stars.visible=key!=='rice';
   if(!stars.visible)return;
   const bob=Math.sin(t*1.72)*.064;
-  if(dog.visible){dog.position.y=.46+bob+.25*p;dog.rotation.y=.39+Math.sin(t*.64)*.23;}
+  if(dog.visible)playDog(t,p,state);
   if(can.visible){
    can.position.y=.39+bob;can.rotation.set(.13,-.35+state.page*pi*2+.12*Math.sin(t),-.1+.2*p);
    pages.children.forEach((o,i)=>{

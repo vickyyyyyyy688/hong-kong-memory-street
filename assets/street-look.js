@@ -458,7 +458,7 @@ export function streetSparkles(scene,camera,front,cover,treasures,sky){
   const focus=[makeStar(2),makeStar(2)],bounds=new Map();
   for(const part of treasures.children){
     const box=new T.Box3().setFromObject(part);
-    bounds.set(part.name,{at:box.getCenter(new T.Vector3()),radius:box.getSize(new T.Vector3()).length()*.43});
+    bounds.set(part.name,{part,at:part.worldToLocal(box.getCenter(new T.Vector3())),radius:box.getSize(new T.Vector3()).length()*.43});
   }
   const q=new T.Quaternion(),right=new T.Vector3(),up=new T.Vector3();
   function draw(mesh,span,alpha,angle){
@@ -487,7 +487,7 @@ export function streetSparkles(scene,camera,front,cover,treasures,sky){
       const pulse=t>0&&t<1.2?Math.sin(Math.PI*t/1.2):0;
       right.setFromMatrixColumn(camera.matrixWorld,0);
       up.setFromMatrixColumn(camera.matrixWorld,1);
-      mesh.position.copy(object.at)
+      mesh.position.copy(object.at).applyMatrix4(object.part.matrixWorld)
         .addScaledVector(right,(i?-.78:.87)*object.radius)
         .addScaledVector(up,(i?.27:.67)*object.radius);
       draw(mesh,object.radius*(i?.46:.68)*(.45+.55*pulse),pulse*.94,i?.13:-.09);
@@ -509,6 +509,7 @@ export function treasureHalo(renderer,camera,groups){
   const objects=groups.filter(g=>g.treas).map(g=>{
     const proxies=g.meshes.map(source=>{
       const copy=new T.Mesh(source.geometry,matte);
+      if(source.morphTargetInfluences)copy.morphTargetInfluences=source.morphTargetInfluences;
       copy.matrixAutoUpdate=false;copy.frustumCulled=false;
       silhouettes.add(copy);
       return {source,copy};
@@ -558,7 +559,8 @@ export function treasureHalo(renderer,camera,groups){
     const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
     if(!w||!h)return;
     const changedSize=w!==mask.width||h!==mask.height;
-    if(changedSize||active!==previous||!camera.matrixWorld.equals(lastView)){
+    const moved=active.proxies.some(({source,copy})=>!copy.matrix.equals(source.matrixWorld));
+    if(changedSize||moved||active!==previous||!camera.matrixWorld.equals(lastView)){
       mask.setSize(w,h);uniforms.pixel.value.set(1/w,1/h);
       for(const item of objects)for(const {copy,source} of item.proxies){
         copy.visible=item===active;

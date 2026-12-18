@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {harbour} from './ocean.js?v=stories3';
-import {memories} from './memories.js?v=pano1';
+import {memories} from './memories.js?v=hop2';
+import {streetMotion} from './object-motion.js?v=hop2';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {lightStreet,surfacePass,sampleStreet,floatingStreet,bakeReflection,streetSparkles,treasureHalo} from './street-look.js?v=iris1';
+import {lightStreet,surfacePass,sampleStreet,floatingStreet,bakeReflection,streetSparkles,treasureHalo} from './street-look.js?v=hop2';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const $=s=>document.querySelector(s);
@@ -179,6 +180,7 @@ bakeReflection(scene,renderer,sky);
 $('#ldPct').textContent='98%';$('#ldFill').style.width='98%';
 await yieldPaint();
 const floatStreet=floatingStreet(model);
+const moveItems=streetMotion(treasuresRoot,TREASURES);
 
 /* 收集交互 mesh（六件物件，来自 treasures 子树） */
 for(const t of TREASURES){
@@ -391,9 +393,7 @@ function placeTag(ax,ay){
 const itemBounds=new Map();
 for(const {treas,meshes} of glowGroups){
   if(!treas)continue;
-  const box=new THREE.Box3();
-  for(const m of meshes)box.expandByObject(m);
-  itemBounds.set(treas,box);
+  itemBounds.set(treas,{meshes,box:new THREE.Box3()});
 }
 function placeItemTag(item){
   const w=stage.clientWidth,h=stage.clientHeight;
@@ -401,7 +401,9 @@ function placeItemTag(item){
   const vp=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   const areas=[];
   let anchor;
-  for(const [key,bounds] of itemBounds){
+  for(const [key,{meshes,box:bounds}] of itemBounds){
+    bounds.makeEmpty();
+    for(const mesh of meshes)bounds.expandByObject(mesh);
     const {min,max}=bounds.clone().applyMatrix4(vp);
     if(min.z>1||max.z< -1)continue;
     const area={l:(1+min.x)*w/2,r:(1+max.x)*w/2,t:(1-max.y)*h/2,b:(1-min.y)*h/2};
@@ -470,6 +472,7 @@ function makeGlowOverlay(m,warm){
   });
   if(orig.vertexColors) om.vertexColors=true;
   const ov=new THREE.Mesh(m.geometry,om);
+  if(m.morphTargetInfluences)ov.morphTargetInfluences=m.morphTargetInfluences;
   ov.renderOrder=2;
   m.add(ov);
   return ov;
@@ -604,6 +607,7 @@ $('#replay').addEventListener('click',()=>{
 layout();
 let start=null,lastCoverFrame=-Infinity;
 const pickMatrix=new THREE.Matrix4();
+let lastMotionPick=-Infinity;
 function tick(now){
   requestAnimationFrame(tick);
   if(start===null)start=now;
@@ -613,8 +617,11 @@ function tick(now){
   if(story.active&&story.tick(dt))return;
   if(!story.active)updateView(dt);
   animateArrows(t);floatStreet(t);sky.position.copy(camera.position);
+  if(!story.active)moveItems(dt,hoverTreas,dragging&&dragMoved<8);
   if(enabled&&!story.active){
-    if(needsPick||!pickMatrix.equals(camera.matrixWorld)){
+    // A moving prop can cross a stationary pointer. Keep click picking exact.
+    if(needsPick||!pickMatrix.equals(camera.matrixWorld)||(pointerInside&&!dragging&&t-lastMotionPick>.09)){
+      lastMotionPick=t;
       pick();needsPick=false;pickMatrix.copy(camera.matrixWorld);
     }
     // 发光动画（颜色增亮版）

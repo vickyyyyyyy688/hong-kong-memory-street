@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createWorld} from './memory-world.js?v=pano1';
+import {createWorld} from './memory-world.js?v=hop2';
 const $=id=>document.getElementById(id);
 const smooth=T.MathUtils.smoothstep,clamp=x=>T.MathUtils.clamp(x,0,1);
 
@@ -46,6 +46,14 @@ function sounds(){
  };
 }
 export function memories({street,camera,renderer,map,items,finish}){
+ // Close-up copies start in the authored pose, independent of the click frame.
+ const stillItems=items.map(source=>{
+   source.updateWorldMatrix(true,false);
+   const rest=new T.Mesh(source.geometry,source.material);
+   source.matrixWorld.decompose(rest.position,rest.quaternion,rest.scale);
+   rest.name=source.name;
+   return rest;
+ });
  const stage=$('stage'),deck=$('memory'),shine=$('shine'),chapters=$('chapters');
  const play=$('playTime'),range=$('timeline'),caption=$('caption');
  const hint=document.querySelector('.note'),heading=document.querySelector('.h-right');
@@ -127,7 +135,7 @@ export function memories({street,camera,renderer,map,items,finish}){
   message(zh,en||'');reset();
   stage.classList.add('remembering');deck.hidden=false;deck.style.opacity='0';
   deck.dataset.story=key;deck.style.pointerEvents='auto';
-  if(!world)world=createWorld(renderer,street,map,items);
+  if(!world)world=createWorld(renderer,street,map,stillItems);
  }
  function close(){
   if(!active||closing>=0)return;

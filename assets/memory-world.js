@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {restaurant,paint,add,basic} from './objects.js?v=jumbo3';
-import {moments} from './moments.js?v=jumbo3';
+import {moments} from './moments.js?v=hop2';
 import {harbour} from './ocean.js?v=stories3';
 
 const smooth=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp;
