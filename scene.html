@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memory St.">
+<link rel="apple-touch-icon" href="./assets/memory-star.png">
+<link rel="icon" href="./assets/memory-star.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Hong Kong Memory Street · 珍寶海鮮舫 · FILM OBJECT ARCHIVE</title>
+<link rel="stylesheet" href="assets/street.css?v=edge17">
+<link rel="stylesheet" href="assets/memory.css?v=edge17">
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <div class="h-title">SCENE 01 · HONG KONG MEMORY STREET</div>
+    <div class="h-sub">FROM OBJECT TO SCENE — FILM OBJECT ARCHIVE · 3D</div>
+  </div>
+  <div class="h-right">INTERACTION 01 / NEON GLOW · 02 / SCAVENGE HUNT · 03 / DRAG TO ORBIT</div>
+</header>
+
+<div class="stage-wrap">
+  <div class="stage" id="stage">
+    <div class="tagbox" id="tagbox">
+      <span class="tb-corner c1"></span><span class="tb-corner c2"></span>
+      <span class="tb-corner c3"></span><span class="tb-corner c4"></span>
+      <div class="tb-head"><div class="tb-num"></div><div class="tb-title"></div></div><div class="tb-body"></div>
+      <div class="tb-found">✓ COLLECTED</div>
+    </div>
+    <button id="switchView" title="Switch between the cover and street views" disabled>WIDE</button>
+    <div id="zoomUI">
+      <button id="zoomIn" title="Zoom in">+</button>
+      <button id="zoomOut" title="Zoom out">−</button>
+      <button id="zoomHome" title="Reset view">⌖</button>
+    </div>
+    <div id="chapters" hidden>
+      <button id="moreMemories" aria-expanded="false" aria-controls="memoryList">Memories ▾</button>
+      <div id="memoryList" hidden>
+        <button data-episode="cj7">01 · Alien Dog</button>
+        <button data-episode="can">02 · Pineapple Can</button>
+        <button id="riceStory" data-episode="rice" title="珍寶海鮮舫 · Jumbo Floating Restaurant">04 · Jumbo</button>
+        <button data-episode="lolli">05 · Lollipop</button>
+        <button data-episode="ticket">06 · Ferry Ticket</button>
+      </div>
+    </div>
+    <section id="memory" role="dialog" aria-label="Film memory" hidden>
+      <div id="collection-info"><span id="filmName"></span><span id="year"></span></div>
+      <div id="memory-actions"><button id="sound">SOUND ON</button><button id="leave">← STREET</button></div>
+      <div id="caption" lang="zh-HK" aria-live="polite"></div>
+      <div id="actions" hidden></div>
+      <div id="deck">
+        <button id="playTime">Ⅱ PAUSE</button>
+        <input aria-label="Year, 1996 to 2022" id="timeline" aria-valuetext="1996" type="range" min="0" max="1000" value="0">
+        <label id="endDate" for="timeline">2022</label>
+      </div>
+    </section>
+    <div id="shine"></div>
+    <div id="loader">
+      <div class="ld-num">LOADING STREET <span id="ldPct">0%</span></div>
+      <div class="ld-bar"><i id="ldFill"></i></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="note">Drag to orbit　·　Click to collect</div>
+  <div class="counter" id="counter" role="status" aria-label="Collected film objects"><i class="slots" aria-hidden="true"></i>  <b id="foundNum">0</b> / 6</div>
+</footer>
+
+<div class="win" id="win">
+  <div class="win-inner">
+    <span class="h" style="top:-8px;left:-8px"></span><span class="h" style="top:-8px;right:-8px"></span>
+    <span class="h" style="bottom:-8px;left:-8px"></span><span class="h" style="bottom:-8px;right:-8px"></span>
+    <div class="win-num">ARCHIVE COMPLETE · 06 / 06</div>
+    <h1>ALL OBJECTS<br>RECOVERED</h1>
+    <p>All six film objects recovered.<br>Can one object bring back a scene? — One object recalls an entire scene.</p>
+    <div class="win-list">
+      <span>01 CJ7 DOG · CJ7 (2008)</span><span>02 PINEAPPLE CAN · CHUNGKING EXPRESS</span>
+      <span>04 CHAR SIU RICE · GOD OF COOKERY</span><span>05 LOLLIPOP · KUNG FU HUSTLE</span>
+      <span>06 FERRY TICKET · IN THE MOOD FOR LOVE</span><span>BONUS CD · UNSOLVED</span>
+    </div>
+    <div class="win-btns">
+      <button id="replay">↺ RESTART THE HUNT</button>
+      <button class="ghost" id="closeWin">CLOSE / BACK TO STREET</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"./assets/vendor/three.module.js",
+  "three/addons/":"./assets/vendor/addons/"
+}}
+</script>
+<script>
+window.addEventListener('unhandledrejection',()=>{
+ const label=document.querySelector('.ld-num');
+ if(label && !document.getElementById('loader').classList.contains('off')){
+   label.textContent='Street unavailable · ';
+   const retry=document.createElement('button');retry.textContent='Reload';retry.onclick=()=>location.reload();label.append(retry);
+ }
+});
+</script>
+<script type="module" src="./assets/street.js?v=iris1"></script>
+</body>
+</html>

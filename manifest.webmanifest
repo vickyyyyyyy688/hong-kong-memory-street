@@ -1,0 +1,15 @@
+{
+  "name": "Hong Kong Memory Street",
+  "short_name": "Memory St.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#72c9fa",
+  "icons": [
+    {
+      "src": "./assets/memory-star.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
